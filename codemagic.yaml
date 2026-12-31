@@ -1,0 +1,16 @@
+workflows:
+  ios:
+    name: Build IPA
+    instance_type: mac_mini_m2
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    environment:
+      xcode: latest
+    scripts:
+      - unzip -oq UltraGrab.zip && cd UltraGrab && brew install xcodegen && xcodegen && xcodebuild -project UltraGrab.xcodeproj -scheme UltraGrab -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build && mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/UltraGrab.app Payload/ && zip -qr ../UltraGrab.ipa Payload
+    artifacts:
+      - UltraGrab.ipa
